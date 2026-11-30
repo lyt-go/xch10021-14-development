@@ -1,8 +1,14 @@
 import { request } from './client'
 import { moduleMeta } from '@/data/modules'
-import type { ActionResult, EntryRow, OverviewResult, PageResult } from '@/data/types'
+import type { ActionResult, EntryDetail, EntryRow, OverviewResult, PageResult } from '@/data/types'
 
 export { moduleMeta }
+
+export async function getEntry(key: string, id: number): Promise<EntryDetail> {
+  const response = await request(`/api/${key}/${id}`)
+  if (!response.ok) throw new Error('记录详情读取失败')
+  return await response.json()
+}
 
 export async function listEntries(
   key: string,

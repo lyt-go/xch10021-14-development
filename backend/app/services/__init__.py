@@ -10,6 +10,7 @@ from app.services.sediment_analysis import SedimentAnalysisService
 from app.services.nutrient_monitor import NutrientMonitorService
 from app.services.red_tide_alert import RedTideAlertService
 from app.services.meteorological_obs import MeteorologicalObsService
+from app.services.met_shift_signoff import MetShiftSignoffService
 from app.services.current_measure import CurrentMeasureService
 from app.services.biodiversity_index import BiodiversityIndexService
 from app.services.pollution_source import PollutionSourceService
@@ -30,6 +31,7 @@ SERVICES: dict[str, BaseModuleService] = {
     "nutrient_monitor": NutrientMonitorService(),
     "red_tide_alert": RedTideAlertService(),
     "meteorological_obs": MeteorologicalObsService(),
+    "met_shift_signoff": MetShiftSignoffService(),
     "current_measure": CurrentMeasureService(),
     "biodiversity_index": BiodiversityIndexService(),
     "pollution_source": PollutionSourceService(),

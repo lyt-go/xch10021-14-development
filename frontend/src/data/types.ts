@@ -28,6 +28,9 @@ export type PageResult = {
   size: number
 }
 
+/** 记录详情：除列表字段外还可能带签收清单、运行回执、补报动态等嵌套内容。 */
+export type EntryDetail = Record<string, unknown>
+
 export type ActionResult = {
   ok: boolean
   message: string

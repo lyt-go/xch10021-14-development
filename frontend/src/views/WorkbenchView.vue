@@ -60,6 +60,14 @@
             >
               {{ action }}
             </button>
+            <button
+              class="link"
+              type="button"
+              :data-testid="`detail-${row.id}`"
+              @click="openDetail(row)"
+            >
+              详情
+            </button>
           </td>
         </tr>
         <tr v-if="!rows.length">
@@ -86,6 +94,24 @@
       </form>
     </div>
 
+    <div v-if="detailData" class="modal-backdrop" data-testid="detail-modal">
+      <div class="modal detail-modal">
+        <h3>{{ meta.entity }}详情 #{{ detailData.id }}</h3>
+        <dl class="detail-list">
+          <template v-for="key in detailKeys" :key="key">
+            <dt>{{ key }}</dt>
+            <dd>
+              <pre v-if="isStructured(detailData[key])" class="detail-json">{{ formatValue(detailData[key]) }}</pre>
+              <template v-else>{{ formatValue(detailData[key]) }}</template>
+            </dd>
+          </template>
+        </dl>
+        <div class="page-actions">
+          <button class="btn" data-testid="close-detail" type="button" @click="detailData = null">关闭</button>
+        </div>
+      </div>
+    </div>
+
     <footer class="page-foot">
       <span>共 {{ total }} 条{{ meta.name }}记录</span>
       <span v-if="errorMessage" class="error-text">{{ errorMessage }}</span>
@@ -99,11 +125,12 @@ import { computed, onMounted, ref } from 'vue'
 import {
   createEntry,
   downloadEntries,
+  getEntry,
   listEntries,
   moduleMeta,
   runAction as applyAction,
 } from '@/api/backend-service'
-import type { EntryRow } from '@/data/types'
+import type { EntryDetail, EntryRow } from '@/data/types'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)
@@ -115,6 +142,27 @@ const filterFields = meta.fields.slice(0, 3)
 const showCreate = ref(false)
 const creating = ref(false)
 const createValues = ref<Record<string, string>>({})
+const detailData = ref<EntryDetail | null>(null)
+const detailKeys = computed(() => (detailData.value ? Object.keys(detailData.value) : []))
+
+function isStructured(value: unknown): boolean {
+  return typeof value === 'object' && value !== null
+}
+
+function formatValue(value: unknown): string {
+  if (value === null || value === undefined || value === '') return '—'
+  if (typeof value === 'object') return JSON.stringify(value, null, 2)
+  return String(value)
+}
+
+async function openDetail(row: EntryRow) {
+  errorMessage.value = ''
+  try {
+    detailData.value = await getEntry(meta.key, Number(row.id))
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : '详情读取失败'
+  }
+}
 const stats = computed(() => [
   { label: meta.metrics[0], value: total.value },
   { label: meta.metrics[1], value: rows.value.filter((row) => row.status === meta.statuses[1]).length },
